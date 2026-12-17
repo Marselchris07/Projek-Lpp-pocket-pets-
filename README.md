@@ -1,4 +1,4 @@
-# Projek-Lpp-pocket-pets-# Aplikasi web simulasi pengelolaan tabungan hewan virtual yang menerapkan konsep bunga majemuk, bunga sederhana, dan pengelolaan keuangan yang melalui permainan interkatif. 
+🐾 POCKET PETS: GAME SIMULASI TABUNGAN HEWAN VIRTUAL BERBASIS BUNGA MAJEMUK
 
 —-
 ### Group Member
