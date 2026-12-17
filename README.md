@@ -1,13 +1,13 @@
-# Aplikasi web simulasi pengelolaan tabungan hewan virtual yang menerapkan konsep bunga majemuk, bunga sederhana, dan pengelolaan keuangan yang melalui permainan interkatif. 
+#  POCKET PETS: GAME SIMULASI TABUNGAN HEWAN VIRTUAL BERBASIS BUNGA MAJEMUK. 
 
 
-—-
+
 ### Group Member
 | 1. | Timo | 2610312106 | 
 | 2. | Marsel | 2610312 | 
 | 3. | Trivalin P. | 2610312127 | 
 
-—-
+
 ## Fitur Utama Aplikasi 
 
 **Pengelolaan Hewan Virtual:** Pengguna dapat menambah, mengubah, dan menghapus data hewan virtual.
