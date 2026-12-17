@@ -3,9 +3,11 @@
 
 
 ### Group Member
+| No. | Name | Studenr ID | 
+| —- | —-| —- |
 | 1. | Timo | 2610312106 | 
 | 2. | Marsel | 2610312 | 
-| 3. | Trivalin P. | 2610312127 | 
+| 3. | Trivalin P. | 2610312127 |
 
 
 ## Fitur Utama Aplikasi 
