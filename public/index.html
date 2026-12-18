@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Pets: Game Simulasi Tabungan Hewan Virtual Berbasis Bunga Majemuk</title>
+<style>
+:root{--ink:#2b2250;--muted:#645d86;--card:#fff;--pink:#ff7fa8;--pinkd:#c2255c;--mint:#c9f4df;--mintd:#0f7a52;--butter:#ffe27a;--line:#e3dcf7;--purple:#6c4ad6;--orange:#ff9f43}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#fff1d6 0,#e4f3ff 45%,#f0e6ff 100%) fixed;color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;line-height:1.5}
+header{background:linear-gradient(110deg,#ff8fb3,#ffb877 50%,#8fd3ff);padding:1.2rem 1rem;border-bottom:4px solid var(--ink)}
+.wrap{max-width:1100px;margin:0 auto}
+.deco{font-size:1.6rem;letter-spacing:.25rem}
+header h1{margin:0;font-size:2rem}
+header p{margin:.2rem 0 0;font-size:.95rem}
+.clock{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.9rem}
+.day{background:var(--butter);border:2px solid var(--ink);border-radius:12px;padding:.4rem .9rem;font-weight:700}
+button{font:inherit;cursor:pointer;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:10px;padding:.35rem .8rem}
+button:hover{background:var(--butter)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+button.primary:hover{background:var(--pinkd);border-color:var(--pinkd)}
+button.work{background:var(--mint);border-color:var(--mintd)}
+button.del{border-color:var(--pinkd);color:var(--pinkd);background:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:disabled:hover{background:var(--card)}
+button.primary:disabled:hover{background:var(--purple)}
+main{max-width:1100px;margin:1rem auto;padding:0 1rem;display:grid;grid-template-columns:320px 1fr;gap:1rem}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.side{display:grid;gap:1rem;align-content:start}
+section{background:var(--card);border-radius:16px;padding:1rem;border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.bankbox{background:linear-gradient(160deg,#d8f7e6,#d6ecff);border-color:#7fd1a9;box-shadow:0 3px 0 #7fd1a9}
+h2{margin:0 0 .7rem;font-size:1.15rem}
+label{display:block;font-size:.88rem;margin-top:.6rem}
+input,select{width:100%;font:inherit;padding:.4rem .5rem;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.formbtns{display:flex;gap:.5rem;margin-top:.9rem}
+#msg{margin:0 0 1rem;padding:.6rem .9rem;background:var(--butter);border:2px solid #f0c84a;border-radius:10px;min-height:2.6rem}
+.pets{display:grid;gap:.8rem}
+.pet{display:grid;grid-template-columns:90px 1fr;gap:.8rem;border:3px solid transparent;border-radius:14px;padding:.8rem;cursor:pointer}
+.pet.sel{border-color:var(--purple)}
+.avatar{text-align:center;align-self:center;line-height:1;background:rgba(255,255,255,.7);border-radius:50%;padding:.5rem 0}
+@media(prefers-reduced-motion:no-preference){.avatar{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}}
+.pet h3{margin:0}
+.pet p{margin:.1rem 0}
+.bal{font-size:1.4rem;font-weight:700;color:var(--mintd)}
+.small{font-size:.82rem;color:var(--muted)}
+.bad{color:var(--pinkd);font-weight:700;font-size:.88rem}
+.row{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+.row input{width:110px}
+.full{grid-column:1/-1;display:grid;gap:1rem}
+canvas{width:100%;height:300px;display:block}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:.35rem .5rem;border-bottom:1px solid var(--line);text-align:left}
+th{background:#f3eeff}
+td.num,th.num{text-align:right}
+.empty{color:var(--muted)}
+
+.who{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.7rem}
+.who .name{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:.3rem .8rem;font-weight:700}
+#login{position:fixed;inset:0;background:rgba(43,34,80,.6);display:flex;align-items:center;justify-content:center;z-index:10;padding:1rem}
+#login[hidden]{display:none}
+#login .box{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:1.2rem;max-width:380px;width:100%}
+#login h2{margin-top:0}
+tr.me td{background:#fff6cf;font-weight:700}
+footer{max-width:1100px;margin:0 auto 1.5rem;padding:0 1rem;color:var(--muted);font-size:.85rem}
+footer p{margin:.2rem 0}
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <form class="box" id="loginForm">
+    <h2>Masuk ke Pocket Pets</h2>
+    <p class="small">Masukkan nama pemain. Progres tiap nama disimpan terpisah di server, jadi kamu dan temanmu tidak saling menimpa.</p>
+    <label for="pName">Nama pemain</label>
+    <input id="pName" maxlength="20" autocomplete="off" required>
+    <p class="bad" id="loginErr"></p>
+    <div class="formbtns"><button type="submit" class="primary">Main</button></div>
+  </form>
+</div>
+<header>
+  <div class="wrap">
+    <div class="deco" aria-hidden="true">🐷 🐔 🐄 🐐 🐰 💰</div>
+    <h1>Pocket Pets</h1>
+    <p>Bunga bank kecil, jadi putar sebagian uang di peternakan 🌾. Tapi sisakan untuk makan! 🍚</p>
+    <div class="clock">
+      <div class="day" id="dayBox">Hari ke-0</div>
+      <button id="skip1" class="primary">Skip 1 Hari</button>
+      <button id="skip30" class="primary">Skip 30 Hari</button>
+      <button id="skip365" class="primary">Skip 1 Tahun</button>
+      <button id="reset" class="del">Mulai ulang</button>
+    </div>
+    <div class="who">
+      <span class="name" id="whoName">Pemain: -</span>
+      <button id="switchPlayer">Ganti pemain</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="side">
+    <section class="bankbox" aria-labelledby="bankTitle">
+      <h2 id="bankTitle">🏦 Tabungan bank</h2>
+      <div id="bank"></div>
+    </section>
+
+    <section aria-labelledby="formTitle">
+      <h2 id="formTitle">Tambah pet</h2>
+      <form id="petForm" novalidate>
+        <label for="fName">Nama pet</label>
+        <input id="fName" maxlength="20" required>
+        <label for="fSpecies">Spesies</label>
+        <select id="fSpecies"></select>
+        <div id="initBox">
+          <label for="fInit">Modal dari bank (koin)</label>
+          <input id="fInit" type="number" min="0" step="any" value="1000">
+        </div>
+        <label for="fRate">Bunga peternakan (% per tahun)</label>
+        <input id="fRate" type="number" min="0" max="100" step="any" value="10">
+        <label for="fN">Frekuensi bunga (n)</label>
+        <select id="fN">
+          <option value="1">Tahunan (n = 1)</option>
+          <option value="2">Semesteran (n = 2)</option>
+          <option value="4">Kuartalan (n = 4)</option>
+          <option value="12">Bulanan (n = 12)</option>
+        </select>
+        <div class="formbtns">
+          <button type="submit" class="primary" id="fSubmit">Tambah pet</button>
+          <button type="button" id="fCancel" hidden>Batal</button>
+        </div>
+      </form>
+      <p class="small">Uang pet diambil dari bank. Bank harus tersisa minimal 300 koin supaya kamu tetap bisa makan. Bunga hanya masuk saat batas periode terlewati, jadi gunakan tombol Skip.</p>
+    </section>
+  </div>
+
+  <section aria-labelledby="petsTitle">
+    <h2 id="petsTitle">🐾 Peternakan</h2>
+    <p id="msg" role="status">Selamat datang! Tambahkan pet pertamamu lewat formulir.</p>
+    <div class="pets" id="pets"></div>
+  </section>
+
+  <div class="full">
+    <section>
+      <h2>📈 Grafik proyeksi 10 tahun (pet terpilih)</h2>
+      <canvas id="chart" aria-label="Grafik bunga majemuk, bunga sederhana, dan tabungan bank"></canvas>
+      <p class="small" id="chartNote"></p>
+    </section>
+    <section>
+      <h2>🏆 Papan peringkat (total kekayaan)</h2>
+      <div class="table-wrap" id="board"></div>
+      <p class="small">Diperbarui otomatis tiap beberapa detik, jadi kamu bisa lihat pemain lain naik atau turun.</p>
+    </section>
+    <section>
+      <h2>🧾 Riwayat transaksi (20 terakhir)</h2>
+      <div class="table-wrap" id="txTable"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p>Pocket Pets: Game Simulasi Tabungan Hewan Virtual Berbasis Bunga Majemuk</p>
+  <p>Rumus: A = P(1 + r/n)<sup>nt</sup>, dengan A saldo akhir, P saldo awal, r bunga per tahun, n frekuensi bunga per tahun, dan t lama waktu (tahun).</p>
+</footer>
+
+<script>
+const KEY = 'petSavingsV3';
+const WORK_PAY = 100;
+const START = 5000, BANK_RATE = 0.03, BANK_N = 12;
+const LIVING = 150, CYCLE = 30, MIN_KEEP = LIVING * 2, MAX_HUNGRY = 2;
+const SPECIES = {
+  Kucing:{e:'🐱', bg:'#ffe0ea'}, Anjing:{e:'🐶', bg:'#ffe9c7'}, Kelinci:{e:'🐰', bg:'#eadfff'},
+  Hamster:{e:'🐹', bg:'#fff3b8'}, Babi:{e:'🐷', bg:'#ffd6d6'}, Ayam:{e:'🐔', bg:'#fff0b3'},
+  Kambing:{e:'🐐', bg:'#dcf2d2'}, Sapi:{e:'🐄', bg:'#d6e8ff'}
+};
+const TYPE_LABEL = {setor:'Setor ke pet', tarik:'Tarik ke bank', kerja:'Kerja', bunga:'Bunga pet', awal:'Setoran awal', bungabank:'Bunga bank', makan:'Biaya hidup'};
+const MINUS = ['tarik', 'makan'];
+
+const $ = id => document.getElementById(id);
+const round2 = x => Math.round((x + Number.EPSILON) * 100) / 100;
+const fmt = x => new Intl.NumberFormat('id-ID', {maximumFractionDigits: 2}).format(x);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+class Pet {
+  constructor(o) { this.id = o.id; this.name = o.name; this.species = o.species; }
+  getStatus(balance) {
+    if (balance < 500) return {label:'Kurus', size:'2.4rem', crown:false};
+    if (balance <= 2000) return {label:'Normal', size:'3.4rem', crown:false};
+    return {label:'Kaya', size:'4.2rem', crown:true};
+  }
+}
+class Transaction {
+  constructor(o) {
+    this.id = o.id; this.accountId = o.accountId; this.petId = o.petId;
+    this.type = o.type; this.amount = o.amount; this.day = o.day; this.balanceAfter = o.balanceAfter;
+  }
+}
+class Account {
+  constructor(o) {
+    this.id = o.id; this.petId = o.petId; this.balance = o.balance;
+    this.rate = o.rate; this.n = o.n; this.lastCompoundDay = o.lastCompoundDay;
+  }
+  periodDays() { return 365 / this.n; }
+  nextInterestDay() { return Math.ceil(this.lastCompoundDay + this.periodDays() - 1e-9); }
+  deposit(x) {
+    if (!(x > 0)) throw new Error('Nominal harus lebih dari 0.');
+    this.balance = round2(this.balance + x);
+  }
+  withdraw(x) {
+    if (!(x > 0)) throw new Error('Nominal harus lebih dari 0.');
+    if (x > this.balance) throw new Error('Saldo tidak cukup. Saldo saat ini ' + fmt(this.balance) + ' koin.');
+    this.balance = round2(this.balance - x);
+  }
+  work() { this.balance = round2(this.balance + WORK_PAY); }
+  applyInterest(day) {
+    const logs = [], p = this.periodDays();
+    while (day - this.lastCompoundDay >= p - 1e-9) {
+      const interest = round2(this.balance * this.rate / this.n);
+      this.balance = round2(this.balance + interest);
+      this.lastCompoundDay += p;
+      logs.push({amount: interest, day: Math.ceil(this.lastCompoundDay - 1e-9), balanceAfter: this.balance});
+    }
+    return logs;
+  }
+  project(years, compound) {
+    const P = this.balance;
+    return compound ? P * Math.pow(1 + this.rate / this.n, this.n * years) : P * (1 + this.rate * years);
+  }
+}
+
+const newBank = () => new Account({id: 0, petId: null, balance: START, rate: BANK_RATE, n: BANK_N, lastCompoundDay: 0});
+const fresh = () => ({day: 0, nextId: 1, bank: newBank(), lastLiving: 0, hungry: 0, over: false, pets: [], accounts: [], transactions: []});
+let state = fresh();
+let selectedId = null, editingId = null, pendingDelete = null, pendingReset = false, pulled = 0;
+
+let playerName = '';
+const NAME_KEY = 'petPlayerName';
+async function load() {
+  let raw = null;
+  try {
+    const res = await fetch('/api/state?player=' + encodeURIComponent(playerName));
+    if (res.ok) raw = await res.json();
+  } catch (e) {
+    say('Server tidak bisa dihubungi. Pastikan server jalan (node server.js).');
+  }
+  if (!raw) { state = fresh(); return; }
+  try {
+    state = {
+      day: raw.day, nextId: raw.nextId, bank: new Account(raw.bank),
+      lastLiving: raw.lastLiving, hungry: raw.hungry, over: raw.over,
+      pets: raw.pets.map(o => new Pet(o)),
+      accounts: raw.accounts.map(o => new Account(o)),
+      transactions: raw.transactions.map(o => new Transaction(o))
+    };
+  } catch (e) { state = fresh(); }
+}
+let saving = Promise.resolve();
+function save() {
+  if (!playerName) return;
+  const body = JSON.stringify(Object.assign({player: playerName}, state));
+  saving = saving.then(() => fetch('/api/state?player=' + encodeURIComponent(playerName), {
+    method: 'PUT', headers: {'Content-Type': 'application/json'}, body
+  })).then(res => {
+    if (!res.ok) throw new Error('save gagal');
+    loadBoard();
+  }).catch(() => say('Gagal menyimpan ke server. Cek apakah server masih jalan.'));
+}
+async function loadBoard() {
+  const el = $('board');
+  try {
+    const res = await fetch('/api/leaderboard');
+    const rows = await res.json();
+    if (!rows.length) { el.innerHTML = '<p class="empty">Belum ada pemain.</p>'; return; }
+    el.innerHTML = '<table><thead><tr><th>#</th><th>Pemain</th><th class="num">Hari</th><th class="num">Jumlah pet</th><th class="num">Total kekayaan</th></tr></thead><tbody>' +
+      rows.map((r, i) => '<tr' + (r.name.toLowerCase() === playerName.toLowerCase() ? ' class="me"' : '') + '><td>' + (i + 1) + '</td><td>' + esc(r.name) +
+        '</td><td class="num">' + r.day + '</td><td class="num">' + r.pets + '</td><td class="num">' + fmt(r.total) + '</td></tr>').join('') + '</tbody></table>';
+  } catch (e) { el.innerHTML = '<p class="empty">Papan peringkat belum bisa dimuat.</p>'; }
+}
+function say(text) { $('msg').textContent = text; }
+function accOf(petId) { return state.accounts.find(a => a.petId === petId); }
+function addTx(acc, type, amount, day, balanceAfter) {
+  state.transactions.push(new Transaction({
+    id: state.nextId++, accountId: acc.id, petId: acc.petId, type, amount,
+    day: day === undefined ? state.day : day,
+    balanceAfter: balanceAfter === undefined ? acc.balance : balanceAfter
+  }));
+}
+// Uang yang dipindah dari bank ke pet harus menyisakan jatah makan di bank
+function checkKeep(x) {
+  const left = round2(state.bank.balance - x);
+  if (left < MIN_KEEP) throw new Error('Bank harus tersisa minimal ' + fmt(MIN_KEEP) + ' koin (2 bulan biaya hidup) supaya bisa makan. Sisa kamu nanti: ' + fmt(left) + ' koin.');
+}
+
+/* ===== CREATE & UPDATE pet ===== */
+$('petForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (state.over) return;
+  const name = $('fName').value.trim(), species = $('fSpecies').value;
+  const rate = parseFloat($('fRate').value), n = parseInt($('fN').value, 10);
+  if (!name) return say('Nama pet wajib diisi.');
+  if (!(rate >= 0 && rate <= 100)) return say('Bunga harus antara 0 dan 100 persen.');
+
+  if (editingId !== null) {
+    const pet = state.pets.find(p => p.id === editingId), acc = accOf(editingId);
+    pet.name = name; pet.species = species;
+    acc.rate = rate / 100;
+    if (acc.n !== n) { acc.n = n; acc.lastCompoundDay = state.day; }
+    say('Data ' + name + ' diperbarui.');
+    stopEdit();
+  } else {
+    const init = round2(parseFloat($('fInit').value));
+    if (!(init >= 0)) return say('Setoran awal tidak boleh negatif.');
+    try { checkKeep(init); } catch (err) { return say(err.message); }
+    state.bank.balance = round2(state.bank.balance - init);
+    const pet = new Pet({id: state.nextId++, name, species});
+    const acc = new Account({id: state.nextId++, petId: pet.id, balance: init, rate: rate / 100, n, lastCompoundDay: state.day});
+    state.pets.push(pet); state.accounts.push(acc);
+    if (init > 0) addTx(acc, 'awal', init);
+    selectedId = pet.id;
+    say(name + ' masuk peternakan dengan modal ' + fmt(init) + ' koin dari bank.');
+    $('petForm').reset(); $('fInit').value = 1000;
+  }
+  save(); render();
+});
+
+function startEdit(id) {
+  const pet = state.pets.find(p => p.id === id), acc = accOf(id);
+  editingId = id;
+  $('formTitle').textContent = 'Ubah pet';
+  $('fName').value = pet.name; $('fSpecies').value = pet.species;
+  $('fRate').value = round2(acc.rate * 100); $('fN').value = acc.n;
+  $('initBox').hidden = true;
+  $('fSubmit').textContent = 'Simpan perubahan';
+  $('fCancel').hidden = false;
+  $('fName').focus();
+}
+function stopEdit() {
+  editingId = null;
+  $('formTitle').textContent = 'Tambah pet';
+  $('petForm').reset(); $('fInit').value = 1000;
+  $('initBox').hidden = false;
+  $('fSubmit').textContent = 'Tambah pet';
+  $('fCancel').hidden = true;
+}
+$('fCancel').addEventListener('click', stopEdit);
+
+/* ===== Aksi pada kartu pet: setor, tarik, kerja, edit, hapus ===== */
+$('pets').addEventListener('click', e => {
+  const card = e.target.closest('.pet');
+  if (!card || state.over) return;
+  if (e.target.closest('input')) return;               // klik di kolom nominal jangan menggambar ulang kartu
+  const id = Number(card.dataset.id), btn = e.target.closest('button');
+  if (!btn) { pendingDelete = null; selectedId = id; render(); return; }
+  const acc = accOf(id), pet = state.pets.find(p => p.id === id);
+  selectedId = id;
+  if (btn.dataset.act !== 'hapus') pendingDelete = null;
+  try {
+    if (btn.dataset.act === 'setor') {
+      const x = round2(parseFloat(card.querySelector('input').value));
+      checkKeep(x); state.bank.withdraw(x); acc.deposit(x); addTx(acc, 'setor', x);
+      say(fmt(x) + ' koin dipindah dari bank ke ' + pet.name + '. Saldo ' + pet.name + ': ' + fmt(acc.balance) + ' koin.');
+    } else if (btn.dataset.act === 'tarik') {
+      const x = round2(parseFloat(card.querySelector('input').value));
+      acc.withdraw(x); state.bank.deposit(x); addTx(acc, 'tarik', x);
+      say(fmt(x) + ' koin dari ' + pet.name + ' ditabung ke bank. Saldo bank: ' + fmt(state.bank.balance) + ' koin.');
+    } else if (btn.dataset.act === 'kerja') {
+      acc.work(); addTx(acc, 'kerja', WORK_PAY);
+      say(pet.name + ' bekerja dan dapat ' + WORK_PAY + ' koin. Saldo: ' + fmt(acc.balance) + ' koin.');
+    } else if (btn.dataset.act === 'edit') {
+      startEdit(id); return;
+    } else if (btn.dataset.act === 'hapus') {
+      if (pendingDelete !== id) {
+        pendingDelete = id;
+        say('Klik Hapus sekali lagi untuk menghapus ' + pet.name + '. Saldonya (' + fmt(acc.balance) + ' koin) dikembalikan ke bank, riwayatnya hilang.');
+        render(); return;
+      }
+      pendingDelete = null;
+      if (acc.balance > 0) state.bank.deposit(acc.balance);
+      state.pets = state.pets.filter(p => p.id !== id);
+      state.accounts = state.accounts.filter(a => a.petId !== id);
+      state.transactions = state.transactions.filter(t => t.petId !== id);
+      if (editingId === id) stopEdit();
+      selectedId = state.pets.length ? state.pets[0].id : null;
+      say(pet.name + ' dihapus dan saldonya kembali ke bank.');
+    }
+  } catch (err) { say(err.message); }
+  save(); render();
+});
+
+/* ===== Waktu: skip hari (satu hari per langkah) ===== */
+function payLiving(d) {
+  const b = state.bank;
+  let need = LIVING, pay = Math.min(b.balance, need);
+  b.balance = round2(b.balance - pay); need = round2(need - pay);
+  state.accounts.slice().sort((x, y) => y.balance - x.balance).forEach(a => {
+    if (need <= 0) return;
+    const t = Math.min(a.balance, need);
+    a.balance = round2(a.balance - t); need = round2(need - t); pulled += t;
+  });
+  addTx(b, 'makan', round2(LIVING - need), d);
+  state.hungry = need > 0 ? state.hungry + 1 : 0;
+  if (state.hungry >= MAX_HUNGRY) state.over = true;
+}
+function tick() {
+  const d = ++state.day;
+  state.bank.applyInterest(d).forEach(l => addTx(state.bank, 'bungabank', l.amount, l.day, l.balanceAfter));
+  state.accounts.forEach(a => a.applyInterest(d).forEach(l => addTx(a, 'bunga', l.amount, l.day, l.balanceAfter)));
+  if (d - state.lastLiving >= CYCLE) { state.lastLiving = d; payLiving(d); }
+}
+function skip(days) {
+  if (state.over) return;
+  pendingDelete = null; pendingReset = false; pulled = 0;
+  const s = state.transactions.length;
+  for (let i = 0; i < days && !state.over; i++) tick();
+  const sum = t => round2(state.transactions.slice(s).filter(x => x.type === t).reduce((a, x) => a + x.amount, 0));
+  let m = 'Maju ' + days + ' hari. Bunga bank +' + fmt(sum('bungabank')) + ', bunga pet +' + fmt(sum('bunga')) + ', biaya hidup -' + fmt(sum('makan')) + '.';
+  if (pulled > 0) m += ' Uang bank kurang, jadi ' + fmt(round2(pulled)) + ' koin diambil dari celengan pet.';
+  if (state.hungry > 0 && !state.over) m += ' Awas: bulan ini kamu belum bisa makan penuh!';
+  if (state.over) m = 'Game over: dua bulan berturut-turut tidak bisa makan. Tekan Mulai ulang untuk main lagi.';
+  say(m); save(); render();
+}
+$('skip1').onclick = () => skip(1);
+$('skip30').onclick = () => skip(30);
+$('skip365').onclick = () => skip(365);
+$('reset').onclick = () => {
+  if (!pendingReset) { pendingReset = true; say('Klik Mulai ulang sekali lagi untuk menghapus semua progres.'); return render(); }
+  pendingReset = false; state = fresh(); selectedId = pendingDelete = null; stopEdit();
+  say('Game dimulai ulang. Tabungan bank awal ' + fmt(START) + ' koin.');
+  save(); render();
+};
+
+/* ===== READ: tampilan ===== */
+function render() {
+  $('dayBox').textContent = 'Hari ke-' + state.day + ' (Tahun ' + (Math.floor(state.day / 365) + 1) + ')';
+  $('reset').textContent = pendingReset ? 'Yakin mulai ulang?' : 'Mulai ulang';
+  ['skip1', 'skip30', 'skip365'].forEach(id => $(id).disabled = state.over);
+  const b = state.bank, inPets = round2(state.accounts.reduce((s, a) => s + a.balance, 0));
+  $('bank').innerHTML =
+    '<p class="bal">' + fmt(b.balance) + ' koin</p>' +
+    '<p class="small">Bunga bank ' + round2(b.rate * 100) + '% per tahun, dihitung ' + b.n + 'x per tahun. Bunga berikutnya di hari ke-' + b.nextInterestDay() + '.</p>' +
+    '<p class="small">Biaya hidup ' + LIVING + ' koin tiap ' + CYCLE + ' hari, berikutnya di hari ke-' + (state.lastLiving + CYCLE) + '.</p>' +
+    '<p class="small">Uang di peternakan (semua pet): ' + fmt(inPets) + ' koin. Total kekayaan: ' + fmt(round2(b.balance + inPets)) + ' koin.</p>' +
+    (state.hungry > 0 ? '<p class="bad">Bulan lalu kamu tidak bisa makan penuh. Satu kali lagi, game over!</p>' : '');
+  const box = $('pets');
+  if (!state.pets.length) {
+    box.innerHTML = '<p class="empty">Belum ada pet. Isi formulir untuk menambah pet pertama dan investasikan sebagian uang bank.</p>';
+  } else {
+    if (selectedId === null || !state.pets.some(p => p.id === selectedId)) selectedId = state.pets[0].id;
+    box.innerHTML = state.pets.map(p => {
+      const a = accOf(p.id), s = p.getStatus(a.balance), sp = SPECIES[p.species];
+      return '<article class="pet' + (p.id === selectedId ? ' sel' : '') + '" data-id="' + p.id + '" style="background:' + sp.bg + '">' +
+        '<div class="avatar" style="font-size:' + s.size + '">' + (s.crown ? '<div style="font-size:1.4rem">👑</div>' : '') + sp.e + '</div>' +
+        '<div><h3>' + esc(p.name) + '</h3>' +
+        '<p class="small">' + p.species + ', status: ' + s.label + '</p>' +
+        '<p class="bal">' + fmt(a.balance) + ' koin</p>' +
+        '<p class="small">Bunga peternakan ' + round2(a.rate * 100) + '% per tahun, dihitung ' + a.n + 'x per tahun. Bunga berikutnya di hari ke-' + a.nextInterestDay() + '.</p>' +
+        '<div class="row"><input type="number" min="0" step="any" value="100" aria-label="Nominal untuk ' + esc(p.name) + '">' +
+        '<button data-act="setor">Setor dari bank</button><button data-act="tarik">Tarik ke bank</button></div>' +
+        '<div class="row"><button class="work" data-act="kerja">Kerja (+' + WORK_PAY + ')</button>' +
+        '<button data-act="edit">Edit</button><button class="del" data-act="hapus">' + (pendingDelete === p.id ? 'Yakin hapus?' : 'Hapus') + '</button></div></div></article>';
+    }).join('');
+  }
+  renderTx(); drawChart();
+}
+
+function renderTx() {
+  const el = $('txTable'), rows = state.transactions.slice(-20).reverse();
+  if (!rows.length) { el.innerHTML = '<p class="empty">Belum ada transaksi.</p>'; return; }
+  el.innerHTML = '<table><thead><tr><th>Hari</th><th>Pet</th><th>Jenis</th><th class="num">Jumlah</th><th class="num">Saldo setelahnya</th></tr></thead><tbody>' +
+    rows.map(t => {
+      const p = state.pets.find(x => x.id === t.petId);
+      return '<tr><td>' + t.day + '</td><td>' + (t.petId === null ? 'Bank' : p ? esc(p.name) : '-') + '</td><td>' + TYPE_LABEL[t.type] +
+        '</td><td class="num">' + (MINUS.includes(t.type) ? '-' : '+') + fmt(t.amount) + '</td><td class="num">' + fmt(t.balanceAfter) + '</td></tr>';
+    }).join('') + '</tbody></table>';
+}
+
+/* ===== Grafik: peternakan (majemuk), sederhana, dan kalau ditabung di bank ===== */
+function drawChart() {
+  const cv = $('chart'), note = $('chartNote');
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const acc = selectedId === null ? null : accOf(selectedId);
+  c.font = '13px "Trebuchet MS", sans-serif'; c.fillStyle = '#645d86';
+  if (!acc) { c.fillText('Pilih atau tambah pet untuk melihat proyeksi.', 12, 30); note.textContent = ''; return; }
+  const bankAt = t => acc.balance * Math.pow(1 + BANK_RATE / BANK_N, BANK_N * t);
+  const L = 90, R = 12, T = 60, B = 34, Y = 10;
+  const maxV = Math.max(acc.project(Y, true), acc.project(Y, false), bankAt(Y), 1);
+  const x = t => L + (W - L - R) * t / Y, y = v => T + (H - T - B) * (1 - v / maxV);
+  c.strokeStyle = '#e3dcf7'; c.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const v = maxV * i / 4; c.beginPath(); c.moveTo(L, y(v)); c.lineTo(W - R, y(v)); c.stroke();
+    c.fillText(fmt(Math.round(v)), 6, y(v) + 4);
+  }
+  for (let t = 0; t <= Y; t += 2) c.fillText(t + ' th', x(t) - 10, H - 12);
+  const line = (fn, color) => {
+    c.beginPath(); c.strokeStyle = color; c.lineWidth = 3;
+    for (let t = 0; t <= Y; t += 0.1) { const px = x(t), py = y(fn(t)); t === 0 ? c.moveTo(px, py) : c.lineTo(px, py); }
+    c.stroke();
+  };
+  line(t => bankAt(t), '#6c4ad6');
+  line(t => acc.project(t, false), '#ff9f43');
+  line(t => acc.project(t, true), '#0f9d6a');
+  [['#0f9d6a', 'Peternakan, bunga majemuk'], ['#ff9f43', 'Peternakan, bunga sederhana'], ['#6c4ad6', 'Kalau ditabung di bank saja']].forEach((it, i) => {
+    c.fillStyle = it[0]; c.fillRect(L + 10, 10 + i * 16, 14, 4);
+    c.fillStyle = '#645d86'; c.fillText(it[1], L + 30, 16 + i * 16);
+  });
+  const pet = state.pets.find(p => p.id === selectedId);
+  note.textContent = pet.name + ': dari saldo ' + fmt(acc.balance) + ' koin, 10 tahun lagi majemuk = ' + fmt(round2(acc.project(Y, true))) +
+    ' koin, sederhana = ' + fmt(round2(acc.project(Y, false))) + ' koin, kalau di bank saja = ' + fmt(round2(bankAt(Y))) + ' koin (tanpa setor, tarik, kerja, atau biaya hidup).';
+}
+window.addEventListener('resize', drawChart);
+
+/* ===== Mulai ===== */
+$('fSpecies').innerHTML = Object.keys(SPECIES).map(k => '<option value="' + k + '">' + SPECIES[k].e + ' ' + k + '</option>').join('');
+async function start() {
+  $('whoName').textContent = 'Pemain: ' + playerName;
+  await load();
+  selectedId = state.pets.length ? state.pets[0].id : null;
+  render();
+  save();
+  loadBoard();
+}
+function askName() {
+  $('login').hidden = false;
+  $('pName').value = '';
+  $('pName').focus();
+}
+$('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = $('pName').value.trim();
+  if (!/^[A-Za-z0-9 _-]{1,20}$/.test(n)) {
+    $('loginErr').textContent = 'Pakai huruf, angka, spasi, _ atau - saja (maks. 20 karakter).';
+    return;
+  }
+  playerName = n;
+  try { localStorage.setItem(NAME_KEY, n); } catch (err) {}
+  $('login').hidden = true; $('loginErr').textContent = '';
+  start();
+});
+$('switchPlayer').addEventListener('click', () => {
+  try { localStorage.removeItem(NAME_KEY); } catch (err) {}
+  location.reload();
+});
+setInterval(() => { if (playerName) loadBoard(); }, 5000);
+try { playerName = localStorage.getItem(NAME_KEY) || ''; } catch (e) { playerName = ''; }
+if (playerName) start(); else askName();
+</script>
+</body>
+</html>
