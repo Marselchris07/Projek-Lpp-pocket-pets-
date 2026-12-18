@@ -19,6 +19,7 @@
 **Pengelolaan Biaya Hidup:** Sistem memperhitungkan kebutuhan biaya hidup dalam simulasi.
 **Riwayat Transaksi:** Menampilkan catatan aktivitas keuangan pengguna.
 **Grafik Tabungan:** Membandingkan perkembangan bunga majemuk dan bunga sederhana.
+**Multi Pemain:** Setiap pemain memasukkan nama dan punya progres sendiri yang disimpan di server, serta bisa dibandingkan lewat papan peringkat total kekayaan.
 
 ---
 
